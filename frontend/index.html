@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CrimeShield Pune | AI Crime Prediction & Safety System</title>
+  <meta name="description" content="AI-powered crime prediction and safety recommendation system for Pune city. Get real-time risk assessments, emergency contacts & crime heatmaps." />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@700;900&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ╔══════════════════════════════╗ -->
+<!-- ║           HEADER             ║ -->
+<!-- ╚══════════════════════════════╝ -->
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon"><i class="fa-solid fa-shield-halved"></i></div>
+      <div>
+        <span class="logo-title">CrimeShield</span>
+        <span class="logo-sub">Pune AI Safety System</span>
+      </div>
+    </div>
+    <nav class="header-nav">
+      <button class="nav-btn active" onclick="showTab('predict')" id="tab-predict">
+        <i class="fa-solid fa-magnifying-glass-location"></i> Predict
+      </button>
+      <button class="nav-btn" onclick="showTab('dashboard')" id="tab-dashboard">
+        <i class="fa-solid fa-chart-bar"></i> Dashboard
+      </button>
+      <button class="nav-btn" onclick="showTab('map')" id="tab-map">
+        <i class="fa-solid fa-map"></i> Crime Map
+      </button>
+      <button class="nav-btn sos-nav" onclick="showTab('sos')" id="tab-sos">
+        <i class="fa-solid fa-phone-volume"></i> SOS
+      </button>
+      <button class="nav-btn" onclick="showTab('about')" id="tab-about">
+        <i class="fa-solid fa-brain"></i> AI Model
+      </button>
+    </nav>
+    <div class="header-right">
+      <div class="live-clock" id="live-clock">--:--:--</div>
+      <div class="header-badge">
+        <span class="status-dot"></span> Live AI Model
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ╔══════════════════════════════╗ -->
+<!-- ║       PREDICT TAB            ║ -->
+<!-- ╚══════════════════════════════╝ -->
+<div id="page-predict" class="page active">
+  <div class="predict-layout">
+
+    <!-- Left: Input Panel -->
+    <aside class="input-panel glass-card">
+      <div class="panel-header">
+        <i class="fa-solid fa-sliders"></i>
+        <h2>Prediction Controls</h2>
+      </div>
+
+      <div class="form-group">
+        <label for="area-select"><i class="fa-solid fa-location-dot"></i> Area Name</label>
+        <select id="area-select">
+          <option value="">— Select Area —</option>
+          <option>Koregaon Park</option>
+          <option>Hadapsar</option>
+          <option>Kothrud</option>
+          <option>Shivajinagar</option>
+          <option>Yerawada</option>
+          <option>Wakad</option>
+          <option>Hinjewadi</option>
+          <option>Pimpri</option>
+          <option>Chinchwad</option>
+          <option>Aundh</option>
+          <option>Deccan</option>
+          <option>Swargate</option>
+          <option>Katraj</option>
+          <option>Kondhwa</option>
+          <option>Baner</option>
+        </select>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="hour-input"><i class="fa-regular fa-clock"></i> Hour (0–23)</label>
+          <input type="number" id="hour-input" min="0" max="23" value="22" />
+        </div>
+        <div class="form-group">
+          <label for="dow-select"><i class="fa-solid fa-calendar-day"></i> Day</label>
+          <select id="dow-select">
+            <option value="0">Monday</option>
+            <option value="1">Tuesday</option>
+            <option value="2">Wednesday</option>
+            <option value="3">Thursday</option>
+            <option value="4">Friday</option>
+            <option value="5" selected>Saturday</option>
+            <option value="6">Sunday</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="month-select"><i class="fa-solid fa-calendar"></i> Month</label>
+          <select id="month-select">
+            <option value="1">January</option>
+            <option value="2">February</option>
+            <option value="3" selected>March</option>
+            <option value="4">April</option>
+            <option value="5">May</option>
+            <option value="6">June</option>
+            <option value="7">July</option>
+            <option value="8">August</option>
+            <option value="9">September</option>
+            <option value="10">October</option>
+            <option value="11">November</option>
+            <option value="12">December</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="weather-select"><i class="fa-solid fa-cloud-sun"></i> Weather</label>
+          <select id="weather-select">
+            <option>Clear</option>
+            <option>Rainy</option>
+            <option>Foggy</option>
+            <option>Cloudy</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="crime-type-select"><i class="fa-solid fa-triangle-exclamation"></i> Expected Crime Type</label>
+        <select id="crime-type-select">
+          <option>Theft</option>
+          <option>Robbery</option>
+          <option>Assault</option>
+          <option>Burglary</option>
+          <option>Vehicle Theft</option>
+          <option>Chain Snatching</option>
+          <option>Fraud</option>
+          <option>Vandalism</option>
+          <option>Drug Offense</option>
+          <option>Eve Teasing</option>
+        </select>
+      </div>
+
+      <!-- Hour slider with live label -->
+      <div class="form-group">
+        <label><i class="fa-solid fa-sun"></i> Time: <span id="hour-label" class="highlight">22:00</span></label>
+        <input type="range" id="hour-slider" class="slider" min="0" max="23" value="22" oninput="syncHour(this.value)" />
+        <div class="slider-labels">
+          <span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span>
+        </div>
+      </div>
+
+      <button class="predict-btn" id="predict-btn" onclick="runPrediction()">
+        <i class="fa-solid fa-bolt"></i> Analyze Risk
+      </button>
+
+      <button class="sim-btn" id="sim-btn" onclick="toggleSimulation()">
+        <i class="fa-solid fa-play"></i> Simulate 24h
+      </button>
+
+      <!-- Prediction History -->
+      <div class="history-section">
+        <div class="history-header">
+          <i class="fa-solid fa-history"></i>
+          <span>Recent Predictions</span>
+          <button class="clear-history-btn" onclick="clearHistory()"><i class="fa-solid fa-trash"></i></button>
+        </div>
+        <div id="history-list" class="history-list">
+          <div class="history-empty">No predictions yet</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Center: Map -->
+    <main class="map-container">
+      <div id="predict-map"></div>
+      <div class="map-overlay-label">
+        <i class="fa-solid fa-map-marker-alt"></i> Pune City Crime Risk Map
+      </div>
+      <div class="map-controls-overlay">
+        <button class="map-ctrl-btn" onclick="showPoliceStations()" id="ps-toggle" title="Toggle Police Stations">
+          <i class="fa-solid fa-shield-halved"></i>
+        </button>
+        <button class="map-ctrl-btn" onclick="resetMapView()" title="Reset View">
+          <i class="fa-solid fa-crosshairs"></i>
+        </button>
+      </div>
+    </main>
+
+    <!-- Right: Results Panel -->
+    <aside class="results-panel glass-card">
+      <div class="panel-header">
+        <i class="fa-solid fa-chart-pie"></i>
+        <h2>Risk Assessment</h2>
+      </div>
+
+      <!-- Risk Gauge -->
+      <div class="gauge-section">
+        <div class="gauge-container">
+          <svg viewBox="0 0 200 120" class="gauge-svg">
+            <defs>
+              <linearGradient id="riskGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" style="stop-color:#22c55e"/>
+                <stop offset="50%" style="stop-color:#f59e0b"/>
+                <stop offset="100%" style="stop-color:#ef4444"/>
+              </linearGradient>
+            </defs>
+            <!-- Background arc -->
+            <path d="M 15 100 A 85 85 0 0 1 185 100" fill="none" stroke="#1e293b" stroke-width="16" stroke-linecap="round"/>
+            <!-- Gradient arc -->
+            <path d="M 15 100 A 85 85 0 0 1 185 100" fill="none" stroke="url(#riskGrad)" stroke-width="16" stroke-linecap="round" opacity="0.25"/>
+            <!-- Needle arc (dynamic) -->
+            <path id="needle-arc" d="M 15 100 A 85 85 0 0 1 100 15" fill="none" stroke="#64748b" stroke-width="16" stroke-linecap="round"/>
+            <!-- Center -->
+            <circle cx="100" cy="100" r="6" fill="#475569"/>
+            <!-- Value text -->
+            <text id="gauge-val" x="100" y="88" text-anchor="middle" fill="white" font-size="26" font-weight="700" font-family="Inter">--</text>
+            <text id="gauge-label" x="100" y="108" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="Inter">RISK SCORE</text>
+          </svg>
+        </div>
+        <div id="risk-badge" class="risk-badge">AWAITING ANALYSIS</div>
+        <p id="risk-message" class="risk-message">Select an area and click "Analyze Risk"</p>
+      </div>
+
+      <!-- Stats row -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon low"><i class="fa-solid fa-check-circle"></i></div>
+          <div class="stat-val" id="stat-pct">--%</div>
+          <div class="stat-lbl">Risk %</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon med"><i class="fa-solid fa-fire"></i></div>
+          <div class="stat-val" id="stat-crime">--</div>
+          <div class="stat-lbl">Top Crime</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon high"><i class="fa-solid fa-map-marked-alt"></i></div>
+          <div class="stat-val" id="stat-area">--</div>
+          <div class="stat-lbl">Area</div>
+        </div>
+      </div>
+
+      <!-- Crime type breakdown -->
+      <div id="crime-breakdown" class="crime-breakdown" style="display:none">
+        <h4><i class="fa-solid fa-chart-simple"></i> Crime Type Probability</h4>
+        <div id="crime-bars"></div>
+      </div>
+
+      <!-- Recommendations -->
+      <div id="recs-section" class="recs-section" style="display:none">
+        <h4><i class="fa-solid fa-shield-halved"></i> Safety Recommendations</h4>
+        <ul id="recs-list" class="recs-list"></ul>
+      </div>
+
+      <!-- Placeholder -->
+      <div id="placeholder-msg" class="placeholder-msg">
+        <i class="fa-solid fa-radar fa-2x"></i>
+        <p>Your crime risk analysis will appear here</p>
+      </div>
+
+      <!-- Export button (shown after prediction) -->
+      <div id="export-section" style="display:none; margin-top:16px;">
+        <button class="export-btn" onclick="exportReport()">
+          <i class="fa-solid fa-download"></i> Export Report
+        </button>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════╗ -->
+<!-- ║      DASHBOARD TAB           ║ -->
+<!-- ╚══════════════════════════════╝ -->
+<div id="page-dashboard" class="page">
+  <div class="dashboard-grid">
+
+    <!-- Summary Cards -->
+    <div class="summary-cards">
+      <div class="summary-card glass-card">
+        <div class="sc-icon" style="background:rgba(239,68,68,0.15);color:#ef4444"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        <div>
+          <div class="sc-val" id="sc-total-crimes">--</div>
+          <div class="sc-lbl">Total Crimes Recorded</div>
+        </div>
+      </div>
+      <div class="summary-card glass-card">
+        <div class="sc-icon" style="background:rgba(245,158,11,0.15);color:#f59e0b"><i class="fa-solid fa-percent"></i></div>
+        <div>
+          <div class="sc-val" id="sc-crime-rate">--%</div>
+          <div class="sc-lbl">Overall Crime Rate</div>
+        </div>
+      </div>
+      <div class="summary-card glass-card">
+        <div class="sc-icon" style="background:rgba(99,102,241,0.15);color:#818cf8"><i class="fa-solid fa-database"></i></div>
+        <div>
+          <div class="sc-val" id="sc-total-records">--</div>
+          <div class="sc-lbl">Data Records</div>
+        </div>
+      </div>
+      <div class="summary-card glass-card">
+        <div class="sc-icon" style="background:rgba(34,197,94,0.15);color:#22c55e"><i class="fa-solid fa-brain"></i></div>
+        <div>
+          <div class="sc-val" id="sc-model-name">XGBoost</div>
+          <div class="sc-lbl">Active ML Model</div>
+        </div>
+      </div>
+      <div class="summary-card glass-card">
+        <div class="sc-icon" style="background:rgba(6,182,212,0.15);color:#06b6d4"><i class="fa-solid fa-clock"></i></div>
+        <div>
+          <div class="sc-val" id="sc-peak-hour">--</div>
+          <div class="sc-lbl">Peak Crime Hour</div>
+        </div>
+      </div>
+      <div class="summary-card glass-card">
+        <div class="sc-icon" style="background:rgba(236,72,153,0.15);color:#ec4899"><i class="fa-solid fa-fire-flame-curved"></i></div>
+        <div>
+          <div class="sc-val" id="sc-hotspot">--</div>
+          <div class="sc-lbl">Hottest Area</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="chart-card glass-card">
+      <div class="chart-title"><i class="fa-solid fa-location-dot"></i> Crimes by Area</div>
+      <canvas id="chart-area" height="220"></canvas>
+    </div>
+
+    <div class="chart-card glass-card">
+      <div class="chart-title"><i class="fa-regular fa-clock"></i> Hourly Crime Pattern</div>
+      <canvas id="chart-hour" height="220"></canvas>
+    </div>
+
+    <div class="chart-card glass-card">
+      <div class="chart-title"><i class="fa-solid fa-circle-half-stroke"></i> Crime Type Distribution</div>
+      <canvas id="chart-type" height="220"></canvas>
+    </div>
+
+    <div class="chart-card glass-card">
+      <div class="chart-title"><i class="fa-solid fa-calendar-week"></i> Day-of-Week Pattern</div>
+      <canvas id="chart-dow" height="220"></canvas>
+    </div>
+
+    <div class="chart-card glass-card">
+      <div class="chart-title"><i class="fa-solid fa-calendar"></i> Monthly Crime Trend</div>
+      <canvas id="chart-month" height="200"></canvas>
+    </div>
+
+    <div class="chart-card glass-card full-width">
+      <div class="chart-title"><i class="fa-solid fa-shield-halved"></i> Area Risk Percentage Ranking</div>
+      <canvas id="chart-risk" height="200"></canvas>
+    </div>
+
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════╗ -->
+<!-- ║        MAP TAB               ║ -->
+<!-- ╚══════════════════════════════╝ -->
+<div id="page-map" class="page">
+  <div class="map-page-layout">
+    <div class="map-page-header glass-card">
+      <div>
+        <h2><i class="fa-solid fa-map"></i> Pune Crime Heatmap</h2>
+        <p>Historical crime density across Pune (2022–2024). Brighter = higher risk zone.</p>
+      </div>
+      <div class="map-header-right">
+        <div class="legend-row">
+          <span class="legend-dot" style="background:#22c55e"></span><span>Low</span>
+          <span class="legend-dot" style="background:#f59e0b"></span><span>Medium</span>
+          <span class="legend-dot" style="background:#ef4444"></span><span>High</span>
+        </div>
+        <div class="map-filter-row">
+          <label for="map-area-jump" class="filter-label"><i class="fa-solid fa-crosshairs"></i></label>
+          <select id="map-area-jump" onchange="jumpToArea(this.value)" class="filter-select">
+            <option value="">Jump to Area...</option>
+            <option>Koregaon Park</option><option>Hadapsar</option><option>Kothrud</option>
+            <option>Shivajinagar</option><option>Yerawada</option><option>Wakad</option>
+            <option>Hinjewadi</option><option>Pimpri</option><option>Chinchwad</option>
+            <option>Aundh</option><option>Deccan</option><option>Swargate</option>
+            <option>Katraj</option><option>Kondhwa</option><option>Baner</option>
+          </select>
+          <button class="filter-btn" onclick="toggleHeatmapPoliceStations()" id="hmap-ps-btn">
+            <i class="fa-solid fa-shield-halved"></i> Police Stations
+          </button>
+        </div>
+      </div>
+    </div>
+    <div id="heatmap-map" class="heatmap-container"></div>
+    <div id="area-markers-panel" class="markers-panel glass-card">
+      <h3><i class="fa-solid fa-list-ul"></i> Area Risk Index</h3>
+      <div id="area-risk-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════╗ -->
+<!-- ║      SOS / EMERGENCY TAB     ║ -->
+<!-- ╚══════════════════════════════╝ -->
+<div id="page-sos" class="page">
+  <div class="sos-layout">
+
+    <!-- Panic Button -->
+    <div class="panic-section glass-card">
+      <div class="panic-icon-ring">
+        <div class="panic-ring r1"></div>
+        <div class="panic-ring r2"></div>
+        <div class="panic-ring r3"></div>
+        <button class="panic-btn" id="panic-btn" onclick="triggerPanic()">
+          <i class="fa-solid fa-bell"></i>
+          <span>SOS</span>
+        </button>
+      </div>
+      <h2 class="panic-title">Emergency Alert</h2>
+      <p class="panic-sub">Tap SOS to trigger emergency protocols and display all contacts</p>
+      <div id="panic-status" class="panic-status" style="display:none"></div>
+    </div>
+
+    <!-- Emergency Contacts Grid -->
+    <div class="emergency-section">
+      <h2 class="section-heading"><i class="fa-solid fa-phone-volume"></i> Emergency Contacts</h2>
+      <div id="emergency-grid" class="emergency-grid">
+        <!-- populated by JS -->
+      </div>
+    </div>
+
+    <!-- Police Stations Near You -->
+    <div class="police-section">
+      <h2 class="section-heading"><i class="fa-solid fa-building-shield"></i> Pune Police Stations</h2>
+      <div id="police-list" class="police-list">
+        <!-- populated by JS -->
+      </div>
+    </div>
+
+    <!-- Safety Tips Quick Reference -->
+    <div class="tips-section glass-card">
+      <h2 class="section-heading"><i class="fa-solid fa-lightbulb"></i> Quick Safety Reference</h2>
+      <div class="tips-grid">
+        <div class="tip-card">
+          <i class="fa-solid fa-moon" style="color:#818cf8"></i>
+          <h4>Night Safety</h4>
+          <p>Avoid isolated areas after 10 PM. Use verified cabs (Ola/Uber). Share live location.</p>
+        </div>
+        <div class="tip-card">
+          <i class="fa-solid fa-wallet" style="color:#f59e0b"></i>
+          <h4>Against Theft</h4>
+          <p>Keep valuables hidden. Use anti-theft bags. Prefer digital payments over cash.</p>
+        </div>
+        <div class="tip-card">
+          <i class="fa-solid fa-car" style="color:#3b82f6"></i>
+          <h4>Vehicle Safety</h4>
+          <p>Always use steering locks. Park in designated areas. Install GPS tracker.</p>
+        </div>
+        <div class="tip-card">
+          <i class="fa-solid fa-mobile-screen" style="color:#22c55e"></i>
+          <h4>Stay Connected</h4>
+          <p>Charge phone before going out. Save emergency numbers. Enable location sharing.</p>
+        </div>
+        <div class="tip-card">
+          <i class="fa-solid fa-venus" style="color:#ec4899"></i>
+          <h4>Women Safety</h4>
+          <p>Use well-lit routes. Call 1091 for women helpline. Pune Police SHE Team available 24/7.</p>
+        </div>
+        <div class="tip-card">
+          <i class="fa-solid fa-laptop" style="color:#a78bfa"></i>
+          <h4>Cyber Safety</h4>
+          <p>Never share OTP or passwords. Report cyber fraud to 1930 immediately.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════╗ -->
+<!-- ║      AI MODEL INFO TAB       ║ -->
+<!-- ╚══════════════════════════════╝ -->
+<div id="page-about" class="page">
+  <div class="about-layout">
+
+    <!-- Hero -->
+    <div class="about-hero glass-card">
+      <div class="about-hero-icon"><i class="fa-solid fa-brain"></i></div>
+      <div>
+        <h1 class="about-title">CrimeShield AI Engine</h1>
+        <p class="about-sub">Powered by XGBoost + FastAPI | Pune Crime Dataset 2022–2024</p>
+      </div>
+      <div id="model-status-badge" class="model-badge">Loading...</div>
+    </div>
+
+    <!-- Model Performance Cards -->
+    <div class="model-cards">
+      <div class="model-card glass-card" id="mc-accuracy">
+        <div class="mc-icon" style="color:#22c55e"><i class="fa-solid fa-check-circle"></i></div>
+        <div class="mc-val" id="mc-acc-val">--%</div>
+        <div class="mc-lbl">Best Accuracy</div>
+      </div>
+      <div class="model-card glass-card" id="mc-precision">
+        <div class="mc-icon" style="color:#3b82f6"><i class="fa-solid fa-bullseye"></i></div>
+        <div class="mc-val" id="mc-prec-val">--%</div>
+        <div class="mc-lbl">Precision</div>
+      </div>
+      <div class="model-card glass-card" id="mc-recall">
+        <div class="mc-icon" style="color:#f59e0b"><i class="fa-solid fa-radar"></i></div>
+        <div class="mc-val" id="mc-rec-val">--%</div>
+        <div class="mc-lbl">Recall</div>
+      </div>
+      <div class="model-card glass-card" id="mc-f1">
+        <div class="mc-icon" style="color:#8b5cf6"><i class="fa-solid fa-star"></i></div>
+        <div class="mc-val" id="mc-f1-val">--%</div>
+        <div class="mc-lbl">F1 Score</div>
+      </div>
+      <div class="model-card glass-card">
+        <div class="mc-icon" style="color:#ec4899"><i class="fa-solid fa-database"></i></div>
+        <div class="mc-val" id="mc-records">--</div>
+        <div class="mc-lbl">Training Records</div>
+      </div>
+      <div class="model-card glass-card">
+        <div class="mc-icon" style="color:#06b6d4"><i class="fa-solid fa-layer-group"></i></div>
+        <div class="mc-val" id="mc-features">11</div>
+        <div class="mc-lbl">Input Features</div>
+      </div>
+    </div>
+
+    <!-- Model Comparison Table -->
+    <div class="glass-card about-table-card">
+      <h2 class="section-heading"><i class="fa-solid fa-table"></i> Model Comparison</h2>
+      <div class="model-table-wrap">
+        <table class="model-table" id="model-comparison-table">
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>Accuracy</th>
+              <th>Precision</th>
+              <th>Recall</th>
+              <th>F1 Score</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="model-table-body">
+            <tr><td colspan="6" class="table-loading">Loading model results...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Feature Importance Chart -->
+    <div class="glass-card about-chart-card">
+      <h2 class="section-heading"><i class="fa-solid fa-chart-bar"></i> Feature Importance</h2>
+      <canvas id="chart-feature-importance" height="260"></canvas>
+    </div>
+
+    <!-- How It Works -->
+    <div class="glass-card about-how-card">
+      <h2 class="section-heading"><i class="fa-solid fa-gears"></i> How It Works</h2>
+      <div class="how-steps">
+        <div class="how-step">
+          <div class="step-num">01</div>
+          <div class="step-body">
+            <h4>Input Collection</h4>
+            <p>User selects area, time, weather, and crime type. System maps these to geo-coordinates and encodes categorical features.</p>
+          </div>
+        </div>
+        <div class="how-step">
+          <div class="step-num">02</div>
+          <div class="step-body">
+            <h4>Feature Engineering</h4>
+            <p>Raw inputs are transformed into ML features: is_night, is_weekend, is_peak_crime_hour, area_encoded, weather_encoded.</p>
+          </div>
+        </div>
+        <div class="how-step">
+          <div class="step-num">03</div>
+          <div class="step-body">
+            <h4>XGBoost Prediction</h4>
+            <p>Features are scaled and fed into the trained XGBoost classifier. The model outputs a probability score 0–1.</p>
+          </div>
+        </div>
+        <div class="how-step">
+          <div class="step-num">04</div>
+          <div class="step-body">
+            <h4>Risk Classification</h4>
+            <p>Score &lt;38% = LOW, 38–62% = MEDIUM, &gt;62% = HIGH. Contextual safety recommendations are generated based on risk level, time, and crime type.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tech Stack -->
+    <div class="glass-card about-stack-card">
+      <h2 class="section-heading"><i class="fa-solid fa-code"></i> Technology Stack</h2>
+      <div class="stack-grid">
+        <div class="stack-item"><i class="fa-solid fa-python" style="color:#3b82f6"></i><span>Python 3.10+</span></div>
+        <div class="stack-item"><i class="fa-solid fa-bolt" style="color:#22c55e"></i><span>FastAPI</span></div>
+        <div class="stack-item"><i class="fa-solid fa-brain" style="color:#8b5cf6"></i><span>XGBoost</span></div>
+        <div class="stack-item"><i class="fa-solid fa-flask" style="color:#f59e0b"></i><span>Scikit-learn</span></div>
+        <div class="stack-item"><i class="fa-solid fa-table" style="color:#06b6d4"></i><span>Pandas / NumPy</span></div>
+        <div class="stack-item"><i class="fa-solid fa-map" style="color:#22c55e"></i><span>Leaflet.js</span></div>
+        <div class="stack-item"><i class="fa-solid fa-chart-bar" style="color:#ec4899"></i><span>Chart.js</span></div>
+        <div class="stack-item"><i class="fa-solid fa-code" style="color:#94a3b8"></i><span>Vanilla JS / CSS</span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Loading Overlay -->
+<div id="loading-overlay" class="loading-overlay" style="display:none">
+  <div class="loader-box">
+    <div class="spinner"></div>
+    <p>Analyzing crime risk...</p>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
